@@ -6,7 +6,7 @@
         android:maxSdkVersion="32" />
 
     <application
-        android:label="snowdeer_youtube_downloader"
+        android:label="snowdeer downloader"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
