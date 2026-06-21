@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/download_progress.dart';
 import '../models/save_format.dart';
@@ -13,9 +14,40 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const _sharedUrlChannel =
+      MethodChannel('com.snowdeer.youtube_downloader/shared_url');
+
   final _urlController = TextEditingController();
   final _validator = UrlValidatorService();
   String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _initSharedUrl();
+  }
+
+  Future<void> _initSharedUrl() async {
+    // 앱이 공유로 실행된 경우 초기 URL 가져오기
+    final url =
+        await _sharedUrlChannel.invokeMethod<String>('getInitialSharedUrl');
+    if (url != null && mounted) {
+      setState(() => _urlController.text = url);
+    }
+
+    // 앱이 이미 실행 중일 때 공유가 들어오는 경우
+    _sharedUrlChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onSharedUrl' && mounted) {
+        final sharedUrl = call.arguments as String?;
+        if (sharedUrl != null) {
+          setState(() {
+            _urlController.text = sharedUrl;
+            _errorMessage = null;
+          });
+        }
+      }
+    });
+  }
 
   @override
   void dispose() {
