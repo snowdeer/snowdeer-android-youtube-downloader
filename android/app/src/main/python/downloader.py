@@ -55,23 +55,29 @@ def download(url, format, output_path, progress_callback, cancel_event=None):
             if progress_callback:
                 progress_callback.onProgress(100.0)
 
+    # android/ios 클라이언트는 YouTube의 봇 감지를 우회해 403 오류를 방지
+    extractor_args = {'youtube': {'player_client': ['android', 'ios']}}
+
+    common_opts = {
+        'outtmpl': os.path.join(output_path, '%(title)s.%(ext)s'),
+        'progress_hooks': [_progress_hook],
+        'quiet': True,
+        'no_warnings': True,
+        'extractor_args': extractor_args,
+        'noplaylist': True,  # list= 파라미터가 있어도 단일 영상만 다운로드
+    }
+
     if format == 'mp4':
         # best[ext=mp4] downloads a pre-merged single-stream MP4 (up to ~720p), no ffmpeg needed
         ydl_opts = {
+            **common_opts,
             'format': 'best[ext=mp4]/best',
-            'outtmpl': os.path.join(output_path, '%(title)s.%(ext)s'),
-            'progress_hooks': [_progress_hook],
-            'quiet': True,
-            'no_warnings': True,
         }
     else:
         # Download raw audio as m4a (YouTube native AAC format, no re-encoding needed)
         ydl_opts = {
+            **common_opts,
             'format': 'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio/best',
-            'outtmpl': os.path.join(output_path, '%(title)s.%(ext)s'),
-            'progress_hooks': [_progress_hook],
-            'quiet': True,
-            'no_warnings': True,
         }
 
     saved_path = [None]
